@@ -203,3 +203,29 @@ def test_AC11_2_11_free_gpu_without_a_handed_value_unsets_the_variable(handler, 
     code, seen, _ = handler(0)
     assert seen["device"] == "cuda"
     assert seen["cuda"] is None
+
+
+def test_AC11_3_3_an_empty_service_value_is_not_handed_over(monkeypatch, tmp_path):
+    from gsm8k.service import lab_routes
+
+    seen = {}
+
+    class FakePopen:
+        def __init__(self, argv, **kwargs):
+            seen["env"] = kwargs.get("env")
+
+    monkeypatch.setattr(subprocess, "Popen", FakePopen)
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    monkeypatch.setenv("GSM8K_LAB_CUDA_DEVICES", "stale")
+    lab_routes.launch(["python", "-m", "gsm8k", "lab", "run", "l01"], tmp_path / "l01.log")
+    assert seen["env"]["CUDA_VISIBLE_DEVICES"] == ""
+    assert "GSM8K_LAB_CUDA_DEVICES" not in seen["env"]
+
+
+def test_AC11_2_11_free_gpu_with_an_empty_handed_value_unsets_the_variable(handler, monkeypatch):
+    monkeypatch.setenv("GSM8K_LAB_DEVICE", "gpu")
+    monkeypatch.setenv("GSM8K_LAB_CUDA_DEVICES", "")
+    code, seen, _ = handler(0)
+    assert code == 0
+    assert seen["device"] == "cuda"
+    assert seen["cuda"] is None
