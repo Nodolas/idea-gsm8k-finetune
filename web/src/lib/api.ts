@@ -540,12 +540,16 @@ export interface CourseArchitecture {
   problem_tokens: number;
   prompt_tokens: number;
   first_tokens: string[];
+  /** This model's tokens for the top-level `contrast_text` (AC12.5.18); absent in older files. */
+  contrast_tokens?: string[];
 }
 
 export interface CourseArchitectures {
   v: 1;
   generated_at: string;
   sample_problem_id: string;
+  /** A text with numbers, money and a long word that tokenizers split differently (AC12.5.18). */
+  contrast_text?: string;
   models: CourseArchitecture[];
 }
 
