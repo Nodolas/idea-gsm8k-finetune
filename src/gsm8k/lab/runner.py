@@ -97,7 +97,9 @@ class LabLock:
                 os.close(fd)
 
 
-def run_lesson(lesson: Lesson, variant_names: list[str], outputs: Path, threads: int | None = None) -> int:
+def run_lesson(
+    lesson: Lesson, variant_names: list[str], outputs: Path, threads: int | None = None, device: str = "cpu"
+) -> int:
     """Run the variants in order; returns the exit code (0 finished, 1 failed, 3 locked, 130 stopped).
 
     The caller has already checked the lesson and variants. Order: lock (3), then the lesson's earlier
@@ -136,6 +138,7 @@ def run_lesson(lesson: Lesson, variant_names: list[str], outputs: Path, threads:
             "started_at": _now(),
             "ended_at": None,
             "message": None,
+            "device": device,
         }
         status_path = lesson_dir / "status.json"
         write_json_atomic(status_path, status)
@@ -150,6 +153,7 @@ def run_lesson(lesson: Lesson, variant_names: list[str], outputs: Path, threads:
             first = configs[variant_names[0]]
             torch.set_num_threads(first.threads)
             os.nice(10)
+            trainer.set_device(device)
             for name in variant_names:
                 status["variant"] = name
                 write_json_atomic(status_path, status)
@@ -171,5 +175,6 @@ def run_lesson(lesson: Lesson, variant_names: list[str], outputs: Path, threads:
         write_json_atomic(status_path, status)
         return code
     finally:
+        trainer.set_device("cpu")
         signal.signal(signal.SIGTERM, previous)
         lock.release()

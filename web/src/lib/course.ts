@@ -35,10 +35,11 @@ export const LESSON_STATE_WORDS: Record<string, string> = {
 /** How often a shown step is read again while one of its runs is queued or running. */
 export const COURSE_POLL_MS = 3000;
 
-/** A block of a Markdown text: a paragraph, or a list of `- ` lines. */
-export type TextBlock = { kind: "p"; text: string } | { kind: "ul"; items: string[] };
+/** A block of a Markdown text: a `### ` heading, a paragraph, or a list of `- ` lines. */
+export type TextBlock =
+  { kind: "h"; text: string } | { kind: "p"; text: string } | { kind: "ul"; items: string[] };
 
-/** Splits Markdown text on blank lines into paragraphs and bullet lists (nothing else). */
+/** Splits Markdown text on blank lines into headings, paragraphs and bullet lists (AC12.5.18). */
 export function textBlocks(text: string): TextBlock[] {
   const blocks: TextBlock[] = [];
   for (const raw of text.split(/\n\s*\n/)) {
@@ -46,6 +47,9 @@ export function textBlocks(text: string): TextBlock[] {
       .split("\n")
       .map((line) => line.trim())
       .filter(Boolean);
+    while (lines.length > 0 && /^#{2,4} /.test(lines[0])) {
+      blocks.push({ kind: "h", text: (lines.shift() ?? "").replace(/^#{2,4} /, "").trim() });
+    }
     if (lines.length === 0) continue;
     if (lines.every((line) => /^[-*] /.test(line))) {
       blocks.push({ kind: "ul", items: lines.map((line) => line.slice(2).trim()) });

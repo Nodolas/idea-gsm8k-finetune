@@ -25,7 +25,7 @@ function progress(lesson: LabLessonInfo, data: LabLesson | null): string | null 
   return `Variant ${index + 1} of ${lesson.variants.length}: ${label}, ${where}`;
 }
 
-/** Run and stop controls with the running progress, the CPU note and any error. */
+/** Run and stop controls with the running progress, the device note and any error. */
 export function RunPanel({ lesson, data, running, other, onChanged }: RunPanelProps) {
   const api = useApi();
   const [busy, setBusy] = useState(false);
@@ -67,7 +67,7 @@ export function RunPanel({ lesson, data, running, other, onChanged }: RunPanelPr
           </p>
         )}
         <p className="text-sm text-ink-muted">
-          {`On the CPU, about ${lesson.estimate_minutes} minutes. It never uses the GPU, so a GPU run keeps going.`}
+          {`On the GPU when it is free (seconds), else on the CPU, about ${lesson.estimate_minutes} minutes. It never shares the GPU with another run.`}
         </p>
       </div>
       {text && <p className="num text-sm text-ink">{text}</p>}

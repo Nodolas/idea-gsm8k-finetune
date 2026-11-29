@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
 
+import { LabRun, useLabLesson } from "@/components/course/lab-run";
 import { GpuRuns } from "@/components/course/run-area";
+import { StepAnimation } from "@/components/course/steps";
 import {
   DesignsView,
   ReadDesigns,
@@ -15,8 +16,9 @@ import { ComparisonTable, MemoryTable } from "@/components/course/tables";
 import { hasActiveRun, useCourseStep, type StepData } from "@/components/course/use-step";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { CourseStep } from "@/lib/api";
-import { KIND_WORDS, LESSON_STATE_WORDS, STEP_STATE_WORDS } from "@/lib/course";
+import type { CourseStep, LabLesson, LabList } from "@/lib/api";
+import type { PolledState } from "@/components/lab/use-polled";
+import { KIND_WORDS, STEP_STATE_WORDS } from "@/lib/course";
 import { cn } from "@/lib/utils";
 
 export interface StepViewProps {
@@ -34,32 +36,19 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function LessonBlock({ step }: { step: CourseStep }) {
-  const lesson = step.lesson;
-  if (lesson === null) return <p className="text-ink-muted">This step has no lab lesson.</p>;
-  return (
-    <div className="flex max-w-[75ch] flex-col gap-2 rounded-sm border-[0.5px] border-hairline bg-panel p-3">
-      <p className="text-ink">{`Lesson ${lesson.number} · ${lesson.title}`}</p>
-      <p className="text-ink-muted">{lesson.question}</p>
-      <p className="num text-xs text-ink-muted">
-        {`State: ${LESSON_STATE_WORDS[lesson.state] ?? lesson.state}`}
-      </p>
-      <Link
-        to={{ pathname: "/lab", search: `?lesson=${lesson.id}` }}
-        className="self-start rounded-sm text-orange underline"
-      >
-        {`Open lesson ${lesson.number} in the Lab`}
-      </Link>
-    </div>
-  );
+interface LabState {
+  lesson: PolledState<LabLesson>;
+  list: PolledState<LabList>;
 }
 
 function RunArea({
   data,
+  lab,
   onChanged,
   onDesignsStarted,
 }: {
   data: StepData;
+  lab: LabState;
   onChanged(): void;
   onDesignsStarted(): void;
 }) {
@@ -76,7 +65,7 @@ function RunArea({
         />
       );
     case "lab":
-      return <LessonBlock step={step} />;
+      return <LabRun step={step} lesson={lab.lesson} list={lab.list} onChanged={onChanged} />;
     case "inspect": {
       const designs = step.architectures;
       if (designs === null)
@@ -98,11 +87,15 @@ function Extra({ step }: { step: CourseStep }) {
 
 function StepBody({
   data,
+  lab,
+  live,
   onChanged,
   onDesignsStarted,
   onProgress,
 }: {
   data: StepData;
+  lab: LabState;
+  live: boolean;
   onChanged(): void;
   onDesignsStarted(): void;
   onProgress(): void;
@@ -111,50 +104,69 @@ function StepBody({
   const summary = step.step;
   const [revealed, setRevealed] = useState(false);
   const questionsShown = summary.kind === "read" || summary.run_done || revealed;
+  const labData = lab.lesson.state === "ready" ? lab.lesson.data : null;
 
   return (
-    <>
-      <Section title="Why this step">
-        <Prose text={step.why} />
-      </Section>
-      <Prose text={step.body} />
-      <Extra step={step} />
-      {summary.kind !== "read" ? (
-        <Section title="What this step runs">
-          <RunArea data={data} onChanged={onChanged} onDesignsStarted={onDesignsStarted} />
+    <div
+      data-step-layout
+      className="flex min-w-0 flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,75ch)_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-10"
+    >
+      <div className="min-w-0 xl:col-start-1 xl:row-start-1">
+        <Section title="Why this step">
+          <Prose text={step.why} />
         </Section>
-      ) : null}
-      <Section title="Check what you learned">
-        {questionsShown ? (
-          <Quiz
+      </div>
+      <section aria-label="See it" className="min-w-0 xl:col-start-2 xl:row-span-2 xl:row-start-1">
+        <div className="flex flex-col gap-2 xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-y-auto">
+          <h3 className="text-lg font-semibold">See it</h3>
+          <StepAnimation step={step} lab={labData} live={live} status={data.status} />
+        </div>
+      </section>
+      <div className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-start-2">
+        <Prose text={step.body} />
+        <Extra step={step} />
+        {summary.kind !== "read" ? (
+          <Section title="What this step runs">
+            <RunArea
+              data={data}
+              lab={lab}
+              onChanged={onChanged}
+              onDesignsStarted={onDesignsStarted}
+            />
+          </Section>
+        ) : null}
+        <Section title="Check what you learned">
+          {questionsShown ? (
+            <Quiz
+              stepId={summary.id}
+              questions={step.questions}
+              passed={summary.quiz_passed}
+              onSubmitted={() => {
+                onChanged();
+                onProgress();
+              }}
+            />
+          ) : (
+            <div className="flex flex-col items-start gap-2">
+              <p className="max-w-[75ch] text-sm text-ink-muted">
+                The questions open once this step's run part is done. You can also answer them now.
+              </p>
+              <Button variant="outline" onClick={() => setRevealed(true)}>
+                I have read this, show the questions
+              </Button>
+            </div>
+          )}
+        </Section>
+        <Section title="In your own words">
+          <OwnWords
             stepId={summary.id}
-            questions={step.questions}
-            passed={summary.quiz_passed}
-            onSubmitted={() => {
-              onChanged();
-              onProgress();
-            }}
+            prompt={step.own_words_prompt}
+            saved={step.own_words}
+            modelAnswer={step.model_answer}
           />
-        ) : (
-          <div className="flex flex-col items-start gap-2">
-            <p className="max-w-[75ch] text-sm text-ink-muted">
-              The questions open once this step's run part is done. You can also answer them now.
-            </p>
-            <Button variant="outline" onClick={() => setRevealed(true)}>
-              I have read this, show the questions
-            </Button>
-          </div>
-        )}
-      </Section>
-      <Section title="In your own words">
-        <OwnWords
-          stepId={summary.id}
-          prompt={step.own_words_prompt}
-          saved={step.own_words}
-          modelAnswer={step.model_answer}
-        />
-      </Section>
-    </>
+        </Section>
+      </div>
+    </div>
   );
 }
 
@@ -180,6 +192,17 @@ export function StepView({ stepId, onProgress }: StepViewProps) {
   const loaded = useCourseStep(stepId, tick, watchDesigns);
   const step = loaded.state === "ready" ? loaded.data.step : null;
   useProgressSignal(step, onProgress);
+  const lessonId = step?.step.kind === "lab" ? (step.lesson?.id ?? null) : null;
+  const [labTick, setLabTick] = useState(0);
+  const lab = useLabLesson(lessonId, labTick);
+  const labState = lab.lesson.state === "ready" ? lab.lesson.data.status.state : null;
+  const lastLabState = useRef<string | null>(null);
+  useEffect(() => {
+    // A lab run that ends changes the step's run part: read the step again.
+    if (labState === null) return;
+    if (lastLabState.current === "running" && labState !== "running") setTick((t) => t + 1);
+    lastLabState.current = labState;
+  }, [labState]);
 
   if (loaded.state === "loading") {
     return (
@@ -204,7 +227,11 @@ export function StepView({ stepId, onProgress }: StepViewProps) {
 
   const { step: shown } = loaded.data;
   const summary = shown.step;
-  const reload = () => setTick((t) => t + 1);
+  const reload = () => {
+    setTick((t) => t + 1);
+    setLabTick((t) => t + 1);
+  };
+  const live = hasActiveRun(shown) || labState === "running";
   return (
     <article data-step={summary.id} className="flex min-w-0 flex-col gap-6">
       <header className="flex flex-col gap-2">
@@ -221,11 +248,18 @@ export function StepView({ stepId, onProgress }: StepViewProps) {
               <span aria-hidden="true">·</span>
               <span>Updating every 3 seconds</span>
             </>
+          ) : labState === "running" ? (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>Lesson running, updating every 2 seconds</span>
+            </>
           ) : null}
         </p>
       </header>
       <StepBody
         data={loaded.data}
+        lab={lab}
+        live={live}
         onChanged={reload}
         onDesignsStarted={() => {
           setWatchDesigns(true);

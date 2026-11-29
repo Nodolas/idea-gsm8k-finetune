@@ -28,7 +28,11 @@ export function Prose({ text, className }: { text: string; className?: string })
   return (
     <div className="flex min-w-0 flex-col gap-3">
       {textBlocks(text).map((block, i) =>
-        block.kind === "p" ? (
+        block.kind === "h" ? (
+          <h4 key={i} className="mt-2 max-w-[75ch] text-base font-semibold text-ink">
+            {block.text}
+          </h4>
+        ) : block.kind === "p" ? (
           <p key={i} className={cn("max-w-[75ch] text-ink", className)}>
             <Inline line={block.text} />
           </p>

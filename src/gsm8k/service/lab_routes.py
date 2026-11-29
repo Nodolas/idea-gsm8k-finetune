@@ -26,8 +26,22 @@ STALE_RUNNING_MESSAGE = "The lab run ended without a status."
 LAB_MODEL = {"name": "EleutherAI/pythia-31m", "weights": 30494720, "layers": 6, "device": "cpu"}
 
 
+def _lab_env() -> dict[str, str]:
+    """The service's environment with the GPU hidden, ``GSM8K_LAB_DEVICE=gpu`` and the service's own
+    devices in ``GSM8K_LAB_CUDA_DEVICES``: the lab command takes the GPU when it is free, else the CPU
+    (AC11.2.11, AC11.3.3)."""
+    env = dict(os.environ)
+    own = env.get("CUDA_VISIBLE_DEVICES")
+    env.pop("GSM8K_LAB_CUDA_DEVICES", None)
+    if own is not None:
+        env["GSM8K_LAB_CUDA_DEVICES"] = own
+    env["CUDA_VISIBLE_DEVICES"] = ""
+    env["GSM8K_LAB_DEVICE"] = "gpu"
+    return env
+
+
 def launch(argv: list[str], log_path: Path) -> subprocess.Popen:
-    """Start the lab command in its own session, from the project root, on the CPU; output is appended."""
+    """Start the lab command in its own session, from the project root; output is appended."""
     log_path = Path(log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     with open(log_path, "ab") as log:
@@ -37,7 +51,7 @@ def launch(argv: list[str], log_path: Path) -> subprocess.Popen:
             start_new_session=True,
             stdout=log,
             stderr=subprocess.STDOUT,
-            env={**os.environ, "CUDA_VISIBLE_DEVICES": ""},
+            env=_lab_env(),
         )
 
 

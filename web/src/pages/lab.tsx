@@ -19,7 +19,7 @@ function pickLesson(lessons: LabLessonInfo[], wanted: string | null): LabLessonI
 }
 
 /**
- * The Lab page (US11.4): twelve small fine-tuning lessons that run on the CPU with a tiny model,
+ * The Lab page (US11.4): twelve small fine-tuning lessons with a tiny model, on the GPU when it is free, else on the CPU,
  * each with a guess, the curves, a results table and a plain explanation.
  */
 export function LabPage() {
@@ -79,7 +79,7 @@ export function LabPage() {
         </p>
         {list.state === "ready" && (
           <p className="font-mono text-xs text-muted-foreground">
-            {`${list.data.model.name} · ${list.data.model.layers} layers · runs on the CPU only`}
+            {`${list.data.model.name} · ${list.data.model.layers} layers · runs on the GPU when it is free, else on the CPU`}
           </p>
         )}
       </div>

@@ -58,7 +58,7 @@ export function LessonView({ info, active, onChanged }: LessonViewProps) {
       </header>
 
       <div className="max-w-[75ch]">
-        <Guess lesson={lesson} finished={finished} />
+        <Guess lesson={lesson} finished={finished} results={results} />
       </div>
 
       <RunPanel

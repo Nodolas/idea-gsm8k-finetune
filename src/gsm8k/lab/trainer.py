@@ -33,6 +33,18 @@ SPLIT_SEED = split.SPLIT_SEED
 _FORMAT_LINE = re.compile(r"^[ \t]*####[ \t]*[-$]?[ \t]*[\d,]*\d", re.MULTILINE)
 
 
+_DEVICE = {"name": "cpu"}
+
+
+def set_device(name: str) -> None:
+    """The device the next variants train on: ``cpu`` (default) or ``cuda`` (AC11.2.11)."""
+    _DEVICE["name"] = name
+
+
+def device_name() -> str:
+    return _DEVICE["name"]
+
+
 class Stopped(Exception):
     """The run was asked to stop (SIGTERM); raised between steps, never in the middle of one."""
 
@@ -58,7 +70,7 @@ def load_lab_model(cfg: LabConfig) -> tuple[Any, Any]:
     )
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
-    return model.to(torch.device("cpu")), tokenizer
+    return model.to(torch.device(device_name())), tokenizer
 
 
 def load_lab_problems(cfg: LabConfig) -> tuple[list[Problem], list[Problem]]:
@@ -153,6 +165,8 @@ def _dev_loss(model: Any, examples: list[dict], pad_id: int, stop_check: Callabl
         for start in range(0, len(examples), DEV_BATCH):
             stop_check()
             ids, labels, attention, _, _ = _pad(examples[start : start + DEV_BATCH], pad_id, "answer")
+            device = next(model.parameters()).device
+            ids, labels, attention = ids.to(device), labels.to(device), attention.to(device)
             logits = model(input_ids=ids, attention_mask=attention).logits[:, :-1].float()
             target = labels[:, 1:]
             total += F.cross_entropy(
@@ -247,7 +261,8 @@ def run_variant(
     stop_check()
     torch.manual_seed(cfg.seed)
     model, tokenizer = load_lab_model(cfg)
-    model.to(torch.device("cpu"))
+    device = torch.device(device_name())
+    model.to(device)
     pad_id = tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id
 
     # Tokenize once, before the first step.
@@ -318,6 +333,7 @@ def run_variant(
             else:
                 rows = [examples[i] for i in batch]
             ids, labels, attention, pads, cells = _pad(rows, pad_id, cfg.loss_on)
+            ids, labels, attention = ids.to(device), labels.to(device), attention.to(device)
             pad_tokens += pads
             all_tokens += cells
             step += 1
