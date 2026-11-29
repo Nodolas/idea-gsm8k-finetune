@@ -34,7 +34,7 @@ def _lab_env() -> dict[str, str]:
     env = dict(os.environ)
     own = env.get("CUDA_VISIBLE_DEVICES")
     env.pop("GSM8K_LAB_CUDA_DEVICES", None)
-    if own is not None:
+    if own:
         env["GSM8K_LAB_CUDA_DEVICES"] = own
     env["CUDA_VISIBLE_DEVICES"] = ""
     env["GSM8K_LAB_DEVICE"] = "gpu"

@@ -124,7 +124,7 @@ def choose_device() -> str:
         print(f"The GPU is not free (check exit {code}); running on the CPU.", file=sys.stderr)
         return "cpu"
     handed = os.environ.get("GSM8K_LAB_CUDA_DEVICES")
-    if handed is None:
+    if not handed:
         os.environ.pop("CUDA_VISIBLE_DEVICES", None)
     else:
         os.environ["CUDA_VISIBLE_DEVICES"] = handed
