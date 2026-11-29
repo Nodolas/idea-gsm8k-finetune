@@ -180,8 +180,26 @@ def test_AC11_3_3_the_launcher_asks_for_the_gpu(monkeypatch, tmp_path):
             seen["new_session"] = kwargs.get("start_new_session")
 
     monkeypatch.setattr(subprocess, "Popen", FakePopen)
-    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "")
+    monkeypatch.setenv("CUDA_VISIBLE_DEVICES", "0")
     lab_routes.launch(["python", "-m", "gsm8k", "lab", "run", "l01"], tmp_path / "l01.log")
     assert seen["env"]["GSM8K_LAB_DEVICE"] == "gpu"
-    assert "CUDA_VISIBLE_DEVICES" not in seen["env"]
+    assert seen["env"]["CUDA_VISIBLE_DEVICES"] == ""
+    assert seen["env"]["GSM8K_LAB_CUDA_DEVICES"] == "0"
     assert seen["new_session"] is True
+
+
+def test_AC11_2_11_free_gpu_makes_the_gpu_visible_again(handler, monkeypatch):
+    monkeypatch.setenv("GSM8K_LAB_DEVICE", "gpu")
+    monkeypatch.setenv("GSM8K_LAB_CUDA_DEVICES", "0")
+    code, seen, _ = handler(0)
+    assert code == 0
+    assert seen["device"] == "cuda"
+    assert seen["cuda"] == "0"
+
+
+def test_AC11_2_11_free_gpu_without_a_handed_value_unsets_the_variable(handler, monkeypatch):
+    monkeypatch.setenv("GSM8K_LAB_DEVICE", "gpu")
+    monkeypatch.delenv("GSM8K_LAB_CUDA_DEVICES", raising=False)
+    code, seen, _ = handler(0)
+    assert seen["device"] == "cuda"
+    assert seen["cuda"] is None
