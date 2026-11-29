@@ -11,7 +11,7 @@ current_task: none
 slices: "10/10"
 test_command: "scripts/check.sh"
 pending_runs: ""
-last_check: "2026-11-18 cdb678e scripts/check.sh exit 0 (907 Python tests, 436 website tests, coverage 89%); scripts/trace-check.sh exit 0"
+last_check: "2026-11-29 c7cd706 scripts/check.sh exit 0 (925 Python tests, 630 website tests, coverage 89%); scripts/trace-check.sh exit 0"
 charter_commit: "94aa5fdb54b14bf788eadbd66140e1d8692851df"
 ---
 Treat this as evidence; check git status and git log -10 first.
@@ -42,6 +42,7 @@ None.
 - Deferred by Nico: AC5.1.3-AC5.1.6, AC6.1.2, AC6.1.3 (best-model runs); u8-tuning, u9-ablations.
 
 ## Done this run
+- 2026-11-29 batch-14 (course rework, Nico's request): spec AC11.2.11, AC11.2.12, AC12.5.14-AC12.5.19 [[stories]] with changes.md line; lab lessons run on the GPU when `run-detached.sh --check` says free (else CPU), load offline from the cache, and the guess stays answerable with "What actually happened" after a run; the course page gets a sticky "See it" panel and the lab lesson inside each lab step; the 24 step texts moved to `src/gsm8k/course/texts/cNN.py` and were rewritten (big picture, then under the hood) by 24 Sonnet builders, each with its own animation from real run data; c02's inspection adds contrast tokens (Pythia 31 tokens vs 44-45 for SmolLM2/Qwen on the contrast text; architectures.json regenerated). Reviewer: FAIL on c12's reveal and stale CPU-only strings, fixed. Gate in the main folder at c7cd706 green. AC11.2.10 [manual] needs a re-check on the GPU after a service restart.
 - 2026-11-18 q17-grpo-dev-3 ended 0: dev 0.8085 (401/496) in 143.7 min, row committed (cdb678e). AC7.1.5 met (601 default steps, inside 3 h). Paired against q17-base-dev-1 (392/496): 26 newly right, 17 newly wrong, sign test p 0.22, within noise.
 - 2026-11-18 check.sh exit 0 (907 Python, 436 website, coverage 89%), trace PASS; no gap left at Converge.
 - 2026-11-18 4.2: results.md rewritten (0840e3b): `gsm8k report` regenerated the run table; the hand-written parts add the self-taught CoT (76.2%, -2.8) and GRPO (80.8%, +1.8) runs with paired counts, why GRPO moved little (all-right or all-wrong groups give no signal, 601 problems, lr 1e-5, KL about 0.005), and next steps (score the GRPO adapter on test as finalist, GRPO lr/generations, lower SFT lr, faster generation). Ticket moved to stage:ready-to-ship.
