@@ -708,7 +708,8 @@ describe("guess and explanation", () => {
 // ---------------------------------------------------------------------------------------------
 
 describe("run and stop", () => {
-  const NOTE = "On the CPU, about 16 minutes. It never uses the GPU, so a GPU run keeps going.";
+  const NOTE =
+    "On the GPU when it is free (seconds), else on the CPU, about 16 minutes. It never shares the GPU with another run.";
 
   it("AC11.4.4 the run button's note names the CPU, the minutes and that a GPU run keeps going", async () => {
     renderPage("/lab?lesson=l02", { api: labApi(labList()) });
