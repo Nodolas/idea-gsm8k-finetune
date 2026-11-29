@@ -9,21 +9,36 @@ STEP = lab(
     13,
     "Batch size",
     why=(
-        "Batch size trades the smoothness of a step against the number of steps, and on the GPU it is also a "
-        "memory limit. Lesson 7 shows both sides."
+        "Batch size decides how many examples one step listens to, so it sets both how steady each step is "
+        "and how many steps you get. After lesson 7 you can say what a bigger batch wins and what it costs."
     ),
     body="""
-Open lesson 7 in the Lab. It trains on 800 examples for one epoch at batch sizes 1, 8 and 32, which is
-800, 100 and 25 steps, and shows the steps, the seconds per step, the minutes and the dev loss.
+### The big picture
 
-What it shows: a larger batch gives a smoother, more reliable direction for each step, but each step takes
-longer and the model gets fewer updates from the same data. A batch of 1 is noisy, so its training loss
-jumps. On a CPU a larger batch uses the processor better, so the total time usually falls. With fewer
-steps at the same learning rate the model is often less trained.
+Picture a hiker who wants to find the way downhill in fog. She can ask one passer-by which way is down:
+a quick answer, but a wobbly one. Or she can ask 32 people and follow the average: a steady answer, but
+asking takes longer, so she walks fewer times. A **batch** is that group of people. **Batch size** is how
+many examples one training step averages before the model moves. Watch the orange arrow in "See it":
+it is the averaged direction.
 
-What it shows for the big runs: the batch size dial runs from 1 to 16 and is limited to 2 on the 1.7B model by
-the GPU's memory (batch size 4 ran out of memory in this project). When you raise the batch size the
-number of steps falls, so the learning rate may need to rise a little with it.
+### Under the hood
+
+Lesson 7 trains on 800 examples for one epoch at batch sizes 1, 8 and 32.
+
+- Steps per epoch are examples divided by batch size: 800, 100 and 25.
+- A bigger batch gives a smoother, more reliable direction, but each step takes longer
+  (seconds per step goes up).
+- A batch of 1 is noisy: the training loss jumps from step to step.
+- At the same learning rate, fewer steps often leave the model less trained, so look at the steps, the
+  seconds per step and the dev loss after training together.
+- The animation draws the loss curves against examples seen (step times batch size), so the three
+  variants line up on one axis.
+
+### In this project
+
+The batch size dial runs from 1 to 16 and is limited to 2 on the 1.7B model by the GPU's memory (batch
+size 4 ran out of memory in this project). When you raise the batch size the number of steps falls, so the
+learning rate may need to rise a little with it. In the lab, the lesson runs on the GPU when it is free.
 """,
     questions=[
         q(

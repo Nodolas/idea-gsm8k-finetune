@@ -77,7 +77,7 @@ export function CoursePage() {
             )}
           </div>
         </section>
-        <div className="grid min-w-0 gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
           <div
             data-step-list
             className="min-w-0 lg:sticky lg:top-4 lg:max-h-[calc(100vh-2rem)] lg:self-start lg:overflow-y-auto lg:pr-2"

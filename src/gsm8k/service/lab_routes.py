@@ -1,7 +1,8 @@
 """The lab routes of the run service (contract C8, US11.3): ``/api/v1/lab``.
 
-The lab is CPU only: a lesson is started as its own ``gsm8k lab run`` process, with no GPU lock and no
-queue. A lab run is going while the flock on ``outputs/lab/lab.lock`` is held, or while the process this
+A lesson is started as its own ``gsm8k lab run`` process, with no GPU lock and no queue; the process
+takes the GPU when ``run-detached.sh --check`` says it is free, else the CPU (AC11.2.11).
+A lab run is going while the flock on ``outputs/lab/lab.lock`` is held, or while the process this
 service launched has not ended. Lessons and configuration come from ``gsm8k.lab`` at call time; nothing
 here imports torch.
 """

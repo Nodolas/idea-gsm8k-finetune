@@ -9,21 +9,39 @@ STEP = lab(
     11,
     "LoRA rank",
     why=(
-        "LoRA is the method the course trains with, and its rank sets how many weights it trains. Lesson 5 "
-        "shows that a small adapter can be enough."
+        "LoRA is the method the course trains with, and its rank sets how many weights it trains. This step "
+        "comes now so you can say how big an adapter has to be, and why a small one is often enough."
     ),
     body="""
-Open lesson 5 in the Lab. It trains LoRA adapters of rank 1, 8 and 64 with alpha at twice the rank and shows
-the trainable weights and the dev loss of each.
+### The big picture
 
-What it shows: LoRA does not change the original weights. For each linear layer it learns two thin matrices
-whose product is added to the layer, and the rank is how thin they are. Rank 64 has about sixty times as
-many trainable weights as rank 1. Learning the style of an answer is a simple change, though, so the three
-dev losses land close together. A bigger rank costs more memory and time per step and does not help much.
+Think of the model as a huge printed book you may not write in. LoRA leaves the book alone and clips a thin
+sheet of notes onto each page. **The rank is how thick that sheet is.**
 
-What it shows for the big runs: the rank dial (4 to 64) and the alpha dial scale together. In this project
-the default is rank 16 with alpha 32, and the 1.7B adapter has about 17 million trainable weights against
-1.7 billion in the model. If rank 16 and rank 64 score the same on dev, keep the smaller one.
+In the "See it" animation the big grey matrix is frozen and locked. The two thin orange strips are the only
+things that learn, and their product is added to the grey matrix. Watch the orange strips get thicker as the
+rank goes up: more rank means more trainable weights, and the frozen part never changes.
+
+### Under the hood
+
+For one linear layer with a weight matrix W of size d by k, LoRA learns B (d by r) and A (r by k). The layer
+then
+computes with W plus B times A. The rank r is the width of the strips, so the trainable weights per layer are
+d times r plus r times k.
+
+- Rank 64 trains about sixty times as many weights as rank 1.
+- Alpha scales the update. The lesson sets alpha to twice the rank, so the update stays comparable.
+- Learning the style of an answer is a simple change, so a small rank already captures most of it.
+
+Open lesson 5 in the Lab (it runs on the GPU when it is free) and compare the trainable weights with the dev
+loss after training. Differences under about 0.02 are noise.
+
+### In this project
+
+The rank dial (4 to 64) and the alpha dial scale together. The default is rank 16 with alpha 32; the 1.7B
+adapter has about 17 million trainable weights against 1.7 billion in the model. If rank 16 and rank 64
+score the
+same on dev, keep the smaller one: it trains faster and its adapter is smaller to keep.
 """,
     questions=[
         q(

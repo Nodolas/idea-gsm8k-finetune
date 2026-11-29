@@ -9,22 +9,39 @@ STEP = lab(
     16,
     "Warm-up and schedule",
     why=(
-        "How the learning rate changes during a run matters as much as its value. Lesson 10 shows a "
-        "warm-up, a "
-        "flat rate and a hot start."
+        "A run does not need one fixed learning rate: it can start gently and finish gently. This step "
+        "comes after the learning rate itself because it adds the second question: how it changes over "
+        "time. After it you can say why a warm-up and a decay help."
     ),
     body="""
-Open lesson 10 in the Lab. It trains with a warm-up and then a decay, with a flat rate and no warm-up,
-and with a three times higher rate and no warm-up. It shows the early training loss and the dev loss.
+### The big picture
 
-What it shows: at the first step the optimizer knows nothing about good directions, and a big step in a bad
-one can damage the model early. A warm-up raises the rate over the first steps. Decaying the rate to zero
-at the end makes the last steps small, which settles the model instead of bouncing around the best place.
-The hot start shows its damage in the first steps of its training loss.
+Think of a car driving to a parking spot. A good driver **eases off from a stop, cruises, then brakes
+gently** and lands in the spot. A driver who floors it the whole way shoots past it and keeps bouncing
+around it.
 
-What it shows for the big runs: the warm-up ratio dial runs from 0 to 0.2 with 0.03 as the default, and the
-big runs always decay the rate. If a run's loss spikes early, raise the warm-up ratio before lowering the
-learning rate.
+Training is the same. The learning rate is how hard each step pushes the model. In the "See it"
+animation the orange car is the warm-up and decay schedule, and the grey one is a rate that never changes.
+
+### Under the hood
+
+At the very first step the optimizer knows nothing about which direction is good, so a big step can
+damage the model early. A **warm-up** raises the rate from 0 over the first steps (the orange ramp in the
+animation) so the optimizer can find its feet. **Decay** then shrinks the rate towards 0, so the last
+steps are small and the model settles instead of bouncing around the best place.
+
+Lesson 10 trains three variants:
+
+- warm-up, then decay (the usual schedule);
+- a flat rate with no warm-up;
+- a three times higher rate with no warm-up (the hot start).
+
+Look at the training loss in the first steps (does it jump?) and at the dev loss after training.
+
+### In this project
+
+The warm-up ratio dial runs from 0 to 0.2 with 0.03 as the default, and the big runs always decay the
+rate. If a run's loss spikes early, raise the warm-up ratio before lowering the learning rate.
 """,
     questions=[
         q(

@@ -11,17 +11,30 @@ STEP = step(
     "Five designs side by side",
     "inspect",
     why=(
-        "Now that you know the parts, you can compare five real designs and see which numbers differ. The "
-        "table is also the input of the memory budget in step c19."
+        "You know the parts of one model; now you can put five real designs next to each other and see "
+        "that they are one recipe with different dials. After this step you can say which dials make a "
+        "model big or small, and the table is the input of the memory budget in step c19."
     ),
     body="""
+### The big picture
+
+Think of five houses built from the same plans: a floor is repeated, each floor has the same rooms, and
+the builders only choose how many floors, how wide, and how many rooms of each kind. The five course
+models are like that. Each is a **stack of identical blocks**; what differs is how tall the stack is, how
+wide each block is, and a few small choices inside the block. Watch the "See it" panel: the first scene
+grows the five stacks side by side, and the orange items in the later scenes are the dial each scene is
+about.
+
+### Under the hood
+
 The inspection reads each model's real configuration and builds one table. What each column means:
 
 - **Layers**: how many times the block is repeated. More layers means a deeper stack.
 - **Width**: the length of the vector in the residual stream. It sets the size of every matrix.
 - **Attention heads**: how many separate looks at the earlier positions each attention block makes.
 - **Key-value heads**: how many keys and values are stored. When it equals the heads the attention is
-  multi-head. When it is smaller it is grouped-query: Qwen2.5-0.5B has 14 heads and only 2 key-value heads.
+  multi-head. When it is smaller it is grouped-query: several heads share one key-value pair, so less
+  has to be remembered per token. Qwen2.5-0.5B has 14 heads and only 2 key-value heads.
 - **Head size**: the width of one head.
 - **MLP width**: the hidden width of the MLP block. It is usually three to four times the width.
 - **MLP matrices**: 3 when the MLP is gated (Qwen, SmolLM) and 2 when it is not (Pythia).
@@ -39,9 +52,14 @@ The inspection reads each model's real configuration and builds one table. What 
 Look for the pattern: SmolLM2 and the Qwen models apply norm, attention, norm and MLP one after the other
 in each block, while Pythia (GPT-NeoX) computes the attention and the MLP in parallel from the same normed
 input and adds both results; apart from that they use the same parts and pick different sizes.
+
+### In this project
+
 The small models spend a large share of their weights on the embedding table:
 155.6 million of Qwen3-0.6B's 596 million, and 136 million of Qwen2.5-0.5B's 494
-million, which is why they tie it.
+million, which is why they tie it. In the "weights by part" scene the orange bar is that table: it is
+huge for the small models and a smaller share for Qwen3-1.7B. The memory scene compares each model's
+weights with the 8 GB card that every later run must fit in.
 """,
     questions=[
         q(

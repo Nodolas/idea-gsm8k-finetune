@@ -21,6 +21,9 @@ from typing import Any
 
 SCHEMA_VERSION = 1
 FIRST_TOKENS = 20
+# A fixed text every model cuts (AC12.5.18): a year, a big number with commas, money, a decimal and a
+# long word, which tokenizers split very differently (digit by digit, in groups, or as whole pieces).
+CONTRAST_TEXT = "In 2024 Mrs. Natalia sold 1,234,567 clips for $18.75 each: unbelievably 3.14159 times more!"
 PARTS = ("embeddings", "attention", "mlp", "norms", "head")
 BYTES_PER_WEIGHT_BF16 = 2.0
 BYTES_PER_WEIGHT_INT4 = 0.5
@@ -145,6 +148,7 @@ def inspect_model(model: str, revision: str, licence: str, sample: tuple[str, st
         kv_heads = int(_first(config, "num_key_value_heads", default=heads))
         problem_ids = list(tokenizer(problem_text)["input_ids"])
         prompt_ids = list(tokenizer(prompt_text)["input_ids"])
+        contrast_ids = list(tokenizer(CONTRAST_TEXT)["input_ids"])
         return {
             "id": model,
             "revision": revision,
@@ -170,6 +174,7 @@ def inspect_model(model: str, revision: str, licence: str, sample: tuple[str, st
             "problem_tokens": len(problem_ids),
             "prompt_tokens": len(prompt_ids),
             "first_tokens": [_token_text(tokenizer, token_id) for token_id in problem_ids[:FIRST_TOKENS]],
+            "contrast_tokens": [_token_text(tokenizer, token_id) for token_id in contrast_ids],
         }
     except Exception as exc:
         raise InspectError(f"Could not read the model {model} at {revision}: {exc}") from exc
@@ -187,6 +192,7 @@ def inspect_models(outputs: Path | None = None) -> dict:
         "v": SCHEMA_VERSION,
         "generated_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "sample_problem_id": problem_id,
+        "contrast_text": CONTRAST_TEXT,
         "models": models,
     }
 

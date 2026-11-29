@@ -11,26 +11,43 @@ STEP = step(
     "Reinforcement learning with GRPO",
     "gpu",
     why=(
-        "SFT imitates and self-taught reasoning filters. GRPO is the third idea: let the model try, "
-        "score its "
-        "tries, and push it toward the better ones. It is the last stage of the pipeline."
+        "SFT imitates examples and self-taught reasoning keeps the model's own good answers. GRPO is the "
+        "third idea: let the model try, score its tries, and push it toward the better ones. After this "
+        "step you can say what a group of answers teaches, and why a short run moves little."
     ),
     body="""
-GRPO (group relative policy optimisation) works on one training problem at a time. The model samples 4
-answers to it. Each answer gets a reward: 1 for the right final number, plus 0.1 for a `####` line. The
-model is then moved toward the answers that scored above the average of their group and away from those
-below it, so no separate model has to judge them. A KL term keeps the model close to the base model it
-started from, so it cannot drift into text that scores but is no longer sensible.
+### The big picture
 
-The run takes 20 steps, one problem each, starting from the adapter of your latest finished c21 run (the
-base model when there is none; if c21's folder was deleted the step asks you to run c21 again). It
-then scores the
-first 100 dev problems.
+Picture a coach watching four attempts at the same problem. Some end in the right number and some do
+not. The coach does not explain anything. They only cheer the attempts that did better than the team's
+average, and the player leans a little toward those. Repeat that on many problems and the player
+drifts toward what works. That is GRPO (group relative policy optimisation): **learn from how your own
+answers compare with each other**.
 
-What to look at in its metrics lines: the reward (does the average rise?), the KL (how far from the start
-the model has moved) and the answer length. With only 20 problems seen, do not expect the accuracy to change
-beyond noise. The step shows how the method works, and how little a short run can show; a real GRPO run needs
-hundreds of steps.
+Watch the "See it" animation: in scene 2 the orange arrows are the answers that get pushed up.
+
+### Under the hood
+
+- **Sample a group.** For one training problem the model writes 4 answers.
+- **Reward each.** 1 for the right final number, plus 0.1 for ending with a `####` line.
+- **Advantage = reward minus the group average.** Rewards 1, 0, 1, 0 average 0.5, so the right answers
+  get +0.5 (more likely) and the wrong ones -0.5 (less likely). No second model has to judge them.
+- **A group with no differences teaches nothing.** All 4 right or all 4 wrong gives advantage 0 for every
+  answer, so there is no push at all. The stronger the model, the more groups look like this.
+- **A KL leash.** A penalty grows with the distance from the model you started from, so the model cannot
+  drift into text that scores but is no longer sensible.
+
+This run takes 20 steps of one problem each, starting from the adapter of your latest finished c21
+run (the base model when there is none; if c21's folder was deleted the step asks you to run c21
+again). It then scores the first 100 dev problems. Look at the reward (does the average rise?), the KL
+(how far the model has moved) and the answer length.
+
+### In this project
+
+The full GRPO run (601 problems, 4 answers each, learning rate 1e-5) reached 80.8 % on dev, +1.8
+points: 26 problems newly right and 17 newly wrong (sign test p 0.22), so within noise. It moved little
+because many groups were all right or all wrong, there were only 601 problems, and the KL stayed
+tiny (about 0.005). Your 20-step run is far smaller: expect the accuracy to stay within noise.
 """,
     questions=[
         q(

@@ -646,7 +646,7 @@ export interface Api {
   getLab(): Promise<LabList>;
   /** One lesson with its status, metrics lines and summaries (C8, AC11.3.2). */
   getLabLesson(lessonId: string): Promise<LabLesson>;
-  /** Starts a lesson on the CPU (C8, AC11.3.3); 409 `lab_busy` while another runs. */
+  /** Starts a lesson, on the GPU when it is free, else the CPU (C8, AC11.3.3); 409 `lab_busy` while another runs. */
   runLabLesson(lessonId: string): Promise<{ lesson: string; state: "running" }>;
   /** Stops the lab run (C8, AC11.3.4); 409 `no_lab_run` when none is going. */
   stopLab(): Promise<{ lesson: string }>;

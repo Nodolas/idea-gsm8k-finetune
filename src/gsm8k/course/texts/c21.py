@@ -11,24 +11,41 @@ STEP = step(
     "Supervised fine-tune",
     "gpu",
     why=(
-        "You know the dials, the memory and the noise. Now run the first real step of the pipeline: a "
-        "supervised fine-tune, which later steps start from or compare with."
+        "You know the dials, the memory and the noise. Now you run the first real training step of the "
+        "pipeline, which later steps start from or compare with. Afterwards you can say what a fine-tune "
+        "teaches and judge whether its score is a finding or noise."
     ),
     body="""
-Supervised fine-tuning (SFT) shows the model problems paired with their reference solutions from the
-GSM8K training split and trains it to make each next word of the solution more likely. Only the answer words
-count in the loss (lesson 8). It does not check whether an answer is right: it makes the model imitate
-the reference text.
+### The big picture
 
-This run uses LoRA on Qwen3-0.6B-Base with 400 training problems, one epoch, the default dials (learning
-rate 2e-4, rank 16), and then scores the first 100 dev problems. It also keeps its adapter, which step c23
-starts from.
+Think of a student copying worked solutions from a teacher, and being corrected at every single word.
+That is **supervised fine-tuning (SFT)**: the model sees a problem with its reference solution from
+the GSM8K training split and learns to make the solution's words more likely. It imitates the text; it
+is never told whether an answer is right.
 
-What to look at: the accuracy and its interval against your c01 base run, and the loss curve on the
-Training page. Do not expect a big gain: in the project's own reference run, a fine-tune of Qwen3-0.6B on all
-6,973 training problems scored 55.2 % on dev against 59.7 % for the base model, and the likely
-reasons are the ones from the lab: the 4-shot prompt already gives the format, the reference solutions
-are terse, and the default learning rate may be high. A fine-tune that does not help is a result too.
+Whether it helps depends on one question: does the data teach more than the 4-shot prompt already
+gives? Watch the orange parts in the "See it" panel: the true next word in scene 2 and the small
+adapter in scene 3.
+
+### Under the hood
+
+- **Teacher forcing:** the true previous words go in, the model gives a chance to every possible next
+  word, and the loss is its surprise at the true one. Only the answer words count (lesson 8), not the
+  question.
+- **LoRA:** the 0.6B model stays frozen; only a small adapter is nudged, batch by batch, so the loss
+  falls.
+- **This run:** Qwen3-0.6B-Base, 400 training problems, one epoch, the default dials (learning rate
+  2e-4, rank 16). Then it scores the first 100 dev problems and keeps its adapter, which step c23
+  starts from.
+- **What to look at:** the accuracy and its interval against your c01 base run, and the loss curve on
+  the Training page. With 100 problems the interval is about 10 points wide each way.
+
+### In this project
+
+The first full LoRA fine-tune (all 6,973 training problems, default dials) moved Qwen3-0.6B from
+59.7 % to 55.2 % on dev. Likely reasons: the 4-shot prompt already gives the format, the reference
+solutions are terse, and the default learning rate may be high. A fine-tune that does not help is a
+result too.
 """,
     questions=[
         q(

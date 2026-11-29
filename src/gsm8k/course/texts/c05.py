@@ -15,21 +15,34 @@ STEP = step(
         "prompt, decoding and scoring, so the differences in the score come from the models."
     ),
     body="""
-This step queues one evaluation per model: Pythia-31M, SmolLM2-360M, Qwen2.5-0.5B and Qwen3-1.7B-Base. (The
-fifth, Qwen3-0.6B-Base, is your c01 run.) They run one after another on the GPU, a few minutes each.
+### The big picture
 
-What to look at in the results:
+Imagine five students sitting the same exam, with the same questions, the same pencil and the same marker.
+If their marks differ, the difference is in the students. This step does that for five language models: the
+same 100 dev problems, the same prompt, the same greedy decoding and the same scoring. Watch the orange bar
+in the animation: it is the model that gets furthest.
 
-- **Pythia-31M should be near 0 %.** It has 31 million weights and was trained on text in general. It can
-  continue the format, but it has no way to calculate. This is the floor of the scale.
-- **The Qwen3 models are close to the top.** In this project's reference runs on 496 dev problems,
-  Qwen3-0.6B-Base got 59.7 % and Qwen3-1.7B-Base 79.0 %. On your 100 problems expect Qwen3-1.7B-Base near
-  79 %, give or take 8 points.
-- **The models in between** (SmolLM2-360M and Qwen2.5-0.5B) show how much the design and the training data
-  matter beyond size: look at how each compares with Qwen3-0.6B-Base, which has only a little more weight.
+**Same test, different models: the score tells you about the model.**
 
-Read each accuracy with its interval of about plus or minus 10 points. A gap of 5 points between two of
-the middle models is within noise; a gap of 30 points is not.
+### Under the hood
+
+The step queues one evaluation per model: Pythia-31M, SmolLM2-360M, Qwen2.5-0.5B and Qwen3-1.7B-Base. The
+fifth, Qwen3-0.6B-Base, is your c01 run. They run one after another on the GPU, a few minutes each.
+
+- **Size matters, but not alone.** Pythia has 31 million weights and cannot calculate. SmolLM2-360M and
+  Qwen2.5-0.5B are close in size, yet their scores can be far apart: what a model was trained on counts as
+  much as how big it is.
+- **Every score has an interval.** With 100 problems a score is known to roughly plus or minus 10 points.
+  The animation draws it as a vertical bar; when the bars of two neighbours overlap (the orange band), the
+  gap between them is not a finding.
+
+### In this project
+
+On this PC today, on 100 dev problems: Pythia-31M 0 %, SmolLM2-360M 5 %, Qwen2.5-0.5B 41 %, Qwen3-0.6B-Base
+53 % (your c01 run) and Qwen3-1.7B-Base 76 %. SmolLM2 has 360 million weights and scores far below Qwen2.5
+with about 500 million: the training data and recipe explain the gap, not size alone. Pythia and SmolLM2
+(0 % and 5 %) overlap, so ranking those two is not a result. On the full 496 dev problems the reference
+runs gave 59.7 % for Qwen3-0.6B-Base and 79.0 % for Qwen3-1.7B-Base.
 """,
     questions=[
         q(

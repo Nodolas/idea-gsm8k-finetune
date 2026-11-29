@@ -9,21 +9,38 @@ STEP = lab(
     10,
     "How much data",
     why=(
-        "Data is the other thing you pay for. Lesson 4 shows what each extra batch of examples buys and what "
-        "it costs."
+        "Data is the other thing you pay for, next to model size and steps. After this lesson you can say "
+        "what each extra batch of examples buys and what it costs."
     ),
     body="""
-Open lesson 4 in the Lab. It trains on 200, 800 and 1,600 problems and shows the dev loss and the minutes of
-each.
+### The big picture
 
-What it shows: the first hundreds of examples teach the format and the style, which is most of what a small
-model can pick up. After that each extra example adds less: the dev loss still falls but more slowly, which
-is called diminishing returns. The time, however, grows in a straight line, so the 1,600-example run takes
-eight times as long as the 200-example one.
+Think of studying for an exam. The first few practice problems teach you the format and the tricks. The
+hundredth problem of the same kind teaches you very little new. A model learns the same way: **more
+examples help, but each extra one helps a little less, and each one costs the same training time.**
 
-What it shows for the big runs: the training examples dial runs from 50 to 6,973. Because the gain flattens,
-a run on a quarter of the data is a cheap way to compare other dials, and the full set is worth its time
-only for the final run. The course runs use 100 to 400 examples for the same reason: they take minutes.
+In the "See it" panel, watch the buckets of 200, 800 and 1,600 problems pour into the model. The gauge of
+what it learned jumps with the first bucket and barely moves with the last one (the orange one).
+
+### Under the hood
+
+Lesson 4 in the Lab trains the same small model on 200, 800 and 1,600 problems and measures the dev loss
+after each run (the loss on problems it never trained on).
+
+- **Steps grow with data.** One epoch is one pass over the data, so 1,600 problems mean eight times the
+  steps of 200 problems, and about eight times the minutes.
+- **The gain flattens.** The first hundreds of examples teach the format and the style of the answers,
+  which is most of what a small model can pick up. After that the dev loss still falls, but more slowly:
+  this is called **diminishing returns**.
+- **What to look at.** In the animation, the labels on the curve say how much dev loss one extra 100
+  examples gained. The last label, in orange, is the smallest. Then compare minutes with dev loss in "Your
+  numbers".
+
+### In this project
+
+The training examples dial runs from 50 to 6,973. Because the gain flattens, a run on a quarter of the
+data is a cheap way to compare other dials, and the full set is worth its time only for the final run. The
+course runs use 100 to 400 examples for the same reason: they take minutes.
 """,
     questions=[
         q(

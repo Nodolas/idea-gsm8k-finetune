@@ -9,21 +9,41 @@ STEP = lab(
     18,
     "Where the time goes",
     why=(
-        "Training time is the budget of the whole course. Lesson 12 shows where a step spends it and which "
-        "savings are real."
+        "Training time is the budget of the whole course, so it helps to know where a step spends it. After "
+        "this step you can say which savings are real and which are small."
     ),
     body="""
-Open lesson 12 in the Lab. It runs three variants: tokenize once, group the examples by length, and tokenize
-again at every step. It shows the seconds per step, the one-time tokenize seconds, the extra seconds per
-step of re-tokenizing and the padding fraction.
+### The big picture
 
-What it shows: the text is turned into token numbers once, before the first step. Doing it again at every
-step costs only a small slice, because the model's forward and backward pass takes almost all of a step.
-Padding is a different cost: the examples in a batch are padded to the longest, and the padded places are
-computed and thrown away. Grouping examples of similar length cuts that waste.
+Think of a kitchen. You can chop all the vegetables **once**, before you cook, or chop again for every dish.
+Chopping again is a waste, but chopping is quick next to cooking, so the loss is small. A bigger waste hides
+somewhere else: if every pan has to be as large as the largest dish, most pans are mostly empty.
 
-What it shows for the big runs: the big sft runs tokenize once as well. What you can tune is the batch
-size and the maximum sequence length: shorter examples and less padding mean faster steps.
+A training step has the same two parts: **data work** (turning text into numbers, padding it into a batch)
+and **model work** (forward pass, backward pass, update). Watch the orange parts in "See it": they are the
+work that can be saved.
+
+### Under the hood
+
+Lesson 12 runs three variants on the same data: tokenize once, group the examples by length, and tokenize
+again at every step. It reports the seconds per step, the one-time tokenize seconds, the extra seconds per
+step of tokenizing again, and the padding fraction.
+
+- **Tokenize once**: the text becomes token numbers before the first step and the numbers are reused. The
+  tokenize seconds are paid one time.
+- **Tokenizing again** repeats that work at every step. It adds a small, fixed slice per step.
+- **Padding**: the examples of a batch are padded to the longest one, and the padded places go through the
+  whole model pass and are thrown away. Grouping examples of similar length cuts the padding fraction, so a
+  step does less wasted work, and what the model learns stays the same.
+
+The lesson runs on the GPU when it is free. A GPU does the model work fast, so the data handling is a larger
+share of each step than it would be on a CPU, and the differences are easier to see.
+
+### In this project
+
+Compare the seconds per step of the first and third variants, and the padding fraction of the first two. The
+big sft runs tokenize once as well. What you can tune there is the batch size and the maximum sequence
+length: shorter examples and less padding mean faster steps.
 """,
     questions=[
         q(

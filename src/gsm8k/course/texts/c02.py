@@ -11,27 +11,43 @@ STEP = step(
     "Tokens and the prompt",
     "inspect",
     why=(
-        "Before you compare model designs you need to know what a model actually reads: tokens, not words. "
-        "This step reads the real tokenizers of the five course models, so the differences you see later "
-        "start from the same text."
+        "Every later step feeds text to a model, so you first need to know what the model really reads. "
+        "After this step you can say what a token is and why the same text costs a different number of "
+        "tokens in each model."
     ),
     body="""
-A model never sees letters or words. A tokenizer cuts the text into tokens, pieces of a few letters,
-and each token is a number between 0 and the vocabulary size. Qwen3 has a vocabulary of 151,936 tokens,
-Pythia 50,304, SmolLM2 49,152. A larger vocabulary has a token for more whole words, so the same text
-becomes fewer tokens.
+### The big picture
 
-The inspection takes the first scored dev problem and shows its first 20 tokens as separate pieces, then
-counts the tokens of the problem and of the whole 4-shot prompt (the four solved examples, then the
-problem). Look at where the cuts fall: common words are one token, numbers are cut into digits or short
-groups, and a space is part of the token that follows it.
+A model never sees letters or words. Before it reads anything, a **tokenizer** cuts the text into small
+pieces called tokens, like cutting a sentence into chips with scissors. Each chip is then swapped for a
+number, its place in the model's list of known pieces (the vocabulary). The model only ever sees that
+list of numbers.
 
-Why it matters: the prompt is read in full before the first answer token is written, and its length counts
-against the model's context length. The 4-shot prompt is several times longer than the problem, so most
-of the work of an evaluation is reading the prompt, not writing the answer.
+Watch the first two scenes of "See it": the sentence is cut, then every chip gets its number.
 
-The inspection needs only the models' configuration and tokenizer files, so it runs on the CPU in under
-a minute and downloads a few megabytes, not the weights.
+### Under the hood
+
+Every model family brings its own tokenizer and vocabulary. Qwen3 has 151,936 tokens, Pythia 50,304,
+SmolLM2 49,152. A larger vocabulary has a piece for more whole words, so the same text becomes fewer
+tokens.
+
+Numbers show the difference best. The inspection cuts one fixed text with a year, a number with commas, a
+price, a decimal and a very long word. Some tokenizers cut digit by digit, others keep groups of digits
+together, and a space belongs to the token that follows it. The third scene shows one row per model, with
+**1,234,567** and **$18.75** in orange so you can see how differently they are cut. Tokens that a model
+reads as many small pieces are harder for it to treat as one number.
+
+The fourth scene counts the tokens of the sample problem and of the whole 4-shot prompt (four solved
+examples, then the problem). The prompt is read in full before the first answer token is written, so
+**the prompt, not the answer, is most of the cost** of an evaluation, and it counts against the model's
+context length.
+
+### In this project
+
+The inspection reads only each model's configuration and tokenizer files, so it runs on the CPU in under
+a minute and downloads a few megabytes, not the weights. Every GSM8K score in this project is a
+4-shot prompt run through one of these tokenizers, so token counts explain why bigger vocabularies are
+cheaper to read.
 """,
     questions=[
         q(

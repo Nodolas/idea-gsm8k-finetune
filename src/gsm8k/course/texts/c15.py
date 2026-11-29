@@ -9,22 +9,38 @@ STEP = lab(
     15,
     "Answer format",
     why=(
-        "Whether to train on worked steps or on the bare number looks like a small choice and is "
-        "not. Lesson 9 "
-        "shows why the steps matter."
+        "Training on worked steps or on the bare number looks like a small choice and is not. "
+        "This step comes after you know what the loss counts. After it you can say why showing the "
+        "working helps a model, and why the two losses cannot be compared."
     ),
     body="""
-Open lesson 9 in the Lab. It trains once on answers with their steps and once on the final number alone and
-shows the accuracy and the format rate. The dev losses are measured over different texts, so they are not
-compared.
+### The big picture
 
-What it shows: a language model writes one word at a time and cannot calculate in its head between words. When
-the answer shows its steps, each step is an easy piece of calculation that the next words can build on. In
-the number-only format the model must jump from the question to the final number in one guess. Both
-formats learn the `####` ending, so the format rate is the fair first number; the accuracy follows.
+Give two students the same word problem. One writes a few lines of working and then the answer. The other
+must write only the number, in one go. The first has scratch paper; the second has to do it all in their
+head. A language model is in the same spot: it writes one token at a time and has no scratch paper except
+the text it has already written. **Worked steps are the model's scratch paper.**
 
-What it shows for the big runs: the answer format dial has the same two values, and the terse method trains
-the number-only style. Expect step-by-step to win on Qwen3, where the steps really help.
+Watch the first scene of "See it": the orange student writes the steps, so each line is an easy piece.
+
+### Under the hood
+
+Lesson 9 trains the same model twice. In one run the target is the full solution ending in `#### 18`, in the
+other it is only `#### 18`. Both formats learn the `####` ending, so the **format rate** is the first fair
+number to read. Then compare the **accuracy** after training.
+
+- The two targets are different texts, one long and one very short.
+- The loss is an average over the target's tokens, so the two dev losses are over different texts and sit on
+  different scales. Do not compare them.
+- A model this small is rarely right in either format, so expect low numbers and a small gap.
+
+The big runs have the same dial: the answer format is step-by-step or terse, and the terse method trains
+the number-only style.
+
+### In this project
+
+Your own numbers are in the last scene: accuracy and format rate per format, with one sample answer of each.
+Expect step-by-step to win on the Qwen3 models, where the steps really help.
 """,
     questions=[
         q(

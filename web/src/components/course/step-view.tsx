@@ -109,7 +109,7 @@ function StepBody({
   return (
     <div
       data-step-layout
-      className="flex min-w-0 flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,75ch)_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-10"
+      className="flex min-w-0 flex-col gap-6 xl:grid xl:grid-cols-[minmax(0,62ch)_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-8"
     >
       <div className="min-w-0 xl:col-start-1 xl:row-start-1">
         <Section title="Why this step">

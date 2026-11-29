@@ -11,27 +11,38 @@ STEP = step(
     "What moved the score, and noise",
     "read",
     why=(
-        "You have run every stage of the pipeline. The last step puts all the course runs in one table and "
-        "asks the question the whole project rests on: which of these differences are real?"
+        "You have run every stage of the pipeline. Now you put all the runs side by side and ask "
+        "the question the project rests on: which differences are real, and which are luck?"
+        " After this step you can "
+        "read any results table without being fooled."
     ),
     body="""
-The comparison on the page lists every finished course run (except `cotgen`, whose row is a keep rate): its
-model, method, accuracy on its 100 problems with the 95 % interval, its gain over your c01 base run for
-Qwen3-0.6B runs, and the minutes. A gain is labelled "within noise" when the two intervals overlap.
+### The big picture
 
-Read it with three facts in mind:
+Picture runners at a finish line, each with a fuzzy box around them because the stopwatch is not exact. If
+two boxes overlap, you cannot say who was faster. Only a runner whose box **clears** the other's is
+really ahead. A score on 100 problems is the same: it is a measurement with a fuzzy box (the 95 % interval).
+Watch the orange bars in the animation: they are the runs whose box stays clear of the baseline's.
 
-- 100 problems give an interval about plus or minus 10 points for one run, so two runs near 60 % have to
-  be about 20 points apart before their intervals stop overlapping. Nothing in the course comes close to that,
-  except the comparisons between very different models in step c05.
-- The reference runs in `results/runs.csv` use 496 problems, and one run's interval is about plus or
-  minus 4 points. Those are the numbers to trust, and even there a dev gain needs about 4 points to stand
-  out from noise.
-- What moved the score in the project: model size (Qwen3-1.7B-Base over Qwen3-0.6B-Base, 19 points on
-  dev). The fine-tuned runs so far did not beat their base models.
+### Under the hood
 
-The course did not make Qwen3-0.6B better; it showed you how each stage works and how to tell a result from
-luck.
+The comparison lists every finished course run (except `cotgen`, whose row is a keep rate): model, method,
+accuracy with its interval, the gain over your c01 base run for Qwen3-0.6B runs, and the minutes. A gain is
+labelled "within noise" when the intervals overlap.
+
+- 100 problems give an interval of about plus or minus 10 points, so two runs near 60 % must be about 20
+  points apart to stand out. Only very different models (step c05) manage that.
+- The reference runs use 496 dev problems: one score then moves about plus or minus 3.6 to 4.3 points by luck.
+- A **paired count** is sharper than two intervals: run and base answer the same problems, so count only
+  the ones where they disagree (newly right against newly wrong) and apply a sign test.
+
+### In this project
+
+On Qwen3-1.7B-Base (dev, 496 problems) the **model choice** mattered most: 79.0 % against 59.7 % for
+Qwen3-0.6B-Base. The fine-tunes did not beat the noise: SFT at the default dials -0.4 points (41 newly
+right, 43 newly wrong), self-taught reasoning -2.8 (30 against 44, p = 0.13), GRPO +1.8 (26 against 17,
+p = 0.22, within noise). The course did not make a model better; it showed how each stage works and how to
+tell a result from luck.
 """,
     questions=[
         q(

@@ -167,13 +167,13 @@ def _threads(text: str) -> int:
 def register(subparsers) -> None:
     lab = subparsers.add_parser(
         "lab",
-        help="the fine-tuning lab: short CPU experiments on a very small model",
-        description="List the lab lessons, or run one on the CPU (it never uses the GPU).",
+        help="the fine-tuning lab: short experiments on a very small model",
+        description="List the lab lessons, or run one (on the GPU when asked and free, else the CPU).",
     )
     lab_sub = lab.add_subparsers(dest="lab_command", required=True)
     listing = lab_sub.add_parser("list", help="print one line per lesson")
     listing.set_defaults(func=run_list)
-    run = lab_sub.add_parser("run", help="run a lesson on the CPU")
+    run = lab_sub.add_parser("run", help="run a lesson")
     run.add_argument("lesson", help="lesson id, for example l01")
     run.add_argument("--variant", action="append", help="run only this variant (repeatable)")
     run.add_argument("--outputs", type=Path, help="outputs folder (default outputs/)")

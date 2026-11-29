@@ -15,12 +15,22 @@ STEP = step(
         "decision that limits everything afterwards, so the reasons are worth knowing."
     ),
     body="""
-**Why Qwen3-1.7B-Base was chosen.** Qwen3-1.7B-Base leaves room to improve: it scores 79.0 % on the
-dev split, far from
-what a tuned model could reach, so a gain from fine-tuning can show. (The project's own first fine-tune did
-not move it, 78.6 %, which is a reminder that room is not the same as an easy gain.) Qwen3-1.7B-Base fits
-LoRA training in 8 GB: its weights take 3.4 GB in bf16 and the adapter training peaks at 5.0 GB at batch
-size 2. Qwen3-1.7B-Base is released under the Apache-2.0 licence, and it downloads without an account.
+### The big picture
+
+Choosing a model is like choosing a car for a trip: you first drop every car that cannot do the trip
+at all, then pick the best of the rest. The orange card in the "See it" funnel is the one left at the
+end. **Filter by hard limits first, then pick the best on the measure.**
+
+The project fine-tunes Qwen3-1.7B-Base, and the funnel shows why. Each sieve is a hard limit, and a
+model that fails it is out, whatever else is good about it.
+
+### Under the hood
+
+**Why Qwen3-1.7B-Base was chosen.** Qwen3-1.7B-Base fits LoRA training in 8 GB: its weights take 3.4 GB
+in bf16 and the adapter training peaks at 5.0 GB at batch size 2. Qwen3-1.7B-Base is released under the
+Apache-2.0 licence, and it downloads without an account.
+Qwen3-1.7B-Base also leaves room to improve: it scores 79.0 %
+on the dev split, far from what a tuned model could reach, so a gain from fine-tuning can show.
 
 **Why not the alternatives.**
 
@@ -32,11 +42,17 @@ size 2. Qwen3-1.7B-Base is released under the Apache-2.0 licence, and it downloa
   step-by-step answers that continue a prompt.
 - Gated models, such as Llama and Gemma, need an account and an accepted licence before the first download,
   which the project does not use (charter rule 4: no accounts).
+- Chat-tuned models answer in their own style instead of continuing the fixed few-shot prompt, so the
+  project starts from base models.
 - Models that already score 85 to 95 % on GSM8K leave little room to improve, and they may have seen the
   GSM8K problems in training, so their score is contaminated: you could not tell learning from memory.
 
-The smaller sibling, Qwen3-0.6B-Base, is the course's training model for exactly the opposite reasons: it is
-quick, and a few minutes of GPU show something.
+### In this project
+
+Of the models that pass every limit, the 1.7B model scores best: 79.0 % on dev against 59.7 % for
+Qwen3-0.6B-Base, the course's training model. That one is chosen for the opposite reasons: it is quick,
+and a few minutes of GPU show something. (The project's own first fine-tune of the 1.7B model did not
+move it, 78.6 %, a reminder that room is not the same as an easy gain.)
 """,
     questions=[
         q(

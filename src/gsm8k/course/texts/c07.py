@@ -9,22 +9,41 @@ STEP = lab(
     7,
     "What a fine-tune does",
     why=(
-        "The next twelve steps run on the CPU, on a model of 31 million weights, in minutes each. The first "
-        "one shows what training changes at all, before any dial is turned."
+        "Before we turn any dial we need to see what training changes at all. The next twelve steps run on a "
+        "model of 31 million weights, on the GPU when it is free and on the CPU otherwise, in seconds to "
+        "minutes each. After this step you can say what a small fine-tune teaches first."
     ),
     body="""
-Open lesson 1 in the Lab and run it. A small LoRA fine-tune of Pythia-31M on a few hundred worked answers
-runs, and the page shows the dev loss before and after, and the format rate: the share of answers that end
-with a `#### <number>` line.
+### The big picture
 
-What the lesson shows: the dev loss falls and the format rate climbs first, because the ending is the same in
-every example and is the easiest thing to copy. The accuracy stays low. A fine-tune of a few hundred examples
-teaches the shape of an answer, not the maths.
+Think of a student who knows a lot of loose facts but rambles. You hand over a stack of worked answers, all
+laid out the same way, and the student starts to write in that layout. The layout comes quickly; the
+cleverness does not. That is what a small fine-tune does: **it changes the shape of the answers long before it
+changes whether they are right**.
 
-What it shows for the big runs: the first thing a fine-tune of Qwen3 learns is the format too. In this
-project, though, the 4-shot prompt already gives a base model the format, and the first full LoRA fine-tune
-at the default dials moved Qwen3-0.6B from 59.7 % to 55.2 % on dev. So a fine-tune must teach something the
-prompt does not, or it can only lose.
+Open lesson 1 in the Lab (or run it from here) and watch the orange parts of the animation: the neat
+`#### <number>` line at the end of each answer, and the dev loss that falls.
+
+### Under the hood
+
+Training repeats one small loop: a batch of worked examples goes in, the **loss** measures how surprised the
+model is by the answer words, and the weights get a small nudge so those words become a little more likely.
+Lesson 1 does this with a LoRA fine-tune of Pythia-31M on a few hundred worked answers. The lesson reports
+three numbers before and after:
+
+- **Dev loss**: the surprise on problems the model never trained on. It falls as the model learns the style.
+- **Format rate**: the share of answers that end with a `#### <number>` line. It climbs first, because the
+  ending is the same in every example and is the easiest thing to copy.
+- **Accuracy**: the share of right answers. It stays low: a few hundred examples teach the shape of an answer,
+  not the maths.
+
+### In this project
+
+The same happens in the big runs: the first thing a fine-tune of Qwen3 learns is the format. In this project
+the 4-shot prompt already gives a base model the format, and the first full LoRA fine-tune at the default
+dials moved Qwen3-0.6B from 59.7 % to 55.2 % on dev. So a fine-tune must teach something the prompt
+does not, or it
+can only lose.
 """,
     questions=[
         q(

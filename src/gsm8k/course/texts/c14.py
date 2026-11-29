@@ -9,22 +9,54 @@ STEP = lab(
     14,
     "What the loss counts",
     why=(
-        "The loss decides what the model is rewarded for. Lesson 8 compares grading only the answer with "
-        "grading the question as well."
+        "The loss decides what the model is rewarded for, and the earlier lessons left it on the answer. "
+        "After this step you can say what the loss counts and why the big runs grade only the answer words."
     ),
     body="""
-Open lesson 8 in the Lab. One variant counts only the answer words in the loss; the other counts the
-question and the answer. The dev loss always counts the answer words only, so the two can be compared by it.
+### The big picture
 
-What it shows: with answer-only loss, every update is about writing better answers. With the whole text the
-model is also rewarded for predicting the question, which it will never have to write at test time, so
-part of each update goes to waste. The training loss of the second variant is a mix of two kinds of words,
-so it cannot be compared with the first one's.
+A student works through a past exam paper with the answer key. If the teacher marks **only the answers the
+student wrote**, every correction is about writing better answers. If the teacher also marks how well the
+student copies out the printed question, part of every correction is spent on something the student never
+has to do in the real exam.
 
-What it shows for the big runs: the big sft runs already count only the answer words, as the lab's default
-does. Keep it that way.
+The model is in the same spot. It reads the question and writes the answer; only the answer has to be right.
+The loss is the teacher's mark scheme, and it decides which words count. Watch the "See it" panel: the orange
+stamp lands only on the answer words in one variant and on every word in the other.
+
+### Under the hood
+
+Lesson 8 trains the same model twice and changes one thing, the loss mask.
+
+- **Answer words only:** the question's tokens get the label -100, which means ignored. The loss is the
+  average over the answer tokens alone.
+- **Question and answer:** every token has a label, so the loss averages over the question tokens and the
+  answer tokens together.
+
+Two things to read from the curves. The training losses of the two variants average over different words,
+so they cannot be compared with each other. The dev loss always counts the answer words only, for both
+variants, so it is the fair number: lower is better. The accuracy and the format rate after training tell you
+whether a small gap in dev loss matters for real answers.
+
+Expect the whole-text variant to land about the same or slightly worse: some of each update goes to
+predicting questions, which the model never has to write at test time.
+
+### In this project
+
+The big sft runs already count only the answer words, as the lab's default does. Keep it that way: it spends
+every update on the thing that is scored.
 """,
     questions=[
+        q(
+            "What does it mean that the question's tokens get the label -100 in the answer-only variant?",
+            [
+                "They are deleted from the prompt, so the model never sees the question.",
+                "The model still reads them, but they are left out of the loss.",
+                "They are counted twice in the loss.",
+            ],
+            1,
+            "The question stays in the input; only the grading skips it.",
+        ),
         q(
             "Why can't you compare the training loss of the two variants, but you can compare their "
             "dev loss?",

@@ -86,7 +86,7 @@ class CourseModel:
 PARTS: tuple[tuple[int, str], ...] = (
     (1, "Scoring a base model"),
     (2, "Model designs"),
-    (3, "How fine-tuning works (lab, CPU)"),
+    (3, "How fine-tuning works (lab)"),
     (4, "Fine-tuning approaches"),
     (5, "The training pipeline"),
 )

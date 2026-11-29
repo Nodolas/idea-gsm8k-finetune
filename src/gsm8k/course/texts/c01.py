@@ -11,27 +11,43 @@ STEP = step(
     "How a base model is scored",
     "gpu",
     why=(
-        "Every number in this course is an accuracy, so you first need to see exactly how one is made. "
-        "This step scores the project's small base model on 100 dev problems and gives you the reference "
-        "point that every later run is compared with."
+        "Every number in this course is an accuracy, so you first need to see how one is made and how "
+        "far you can trust it. After this step you can say what a score of 53 out of 100 does and does "
+        "not tell you, and every later run has a reference point to be compared with."
     ),
     body="""
-A base model has only been trained to continue text. It has never been taught to answer a question, so the
-evaluation does the teaching in the prompt: it shows the model four solved GSM8K problems (always the same
-four, the 4-shot prompt), then the new problem, and lets the model continue. The solved examples show the
-format: a few lines of working, then a last line `#### <number>`.
+### The big picture
 
-The model then writes its answer greedily: at every step it picks the single most likely next token, so the
-same prompt always gives the same answer. The scorer takes the final number of the answer and compares it
-with the right one exactly. The accuracy is the share of problems whose final number matches.
+Think of an exam. The model gets 100 problems one at a time, writes an answer to each, and a marker
+puts a tick or a cross next to it. The **accuracy is the share of ticks**. That is all a score is: in
+the animation, watch the 10 by 10 grid fill with ticks and crosses.
 
-This course scores only the first 100 dev problems so that a run takes minutes. One accuracy from 100
-problems is a rough number: its 95 % interval is about 1.96 times the square root of p times (1 minus p)
-divided by 100, which is close to plus or minus 10 points when p is near 60 %. The project's own reference
-run on 496 dev problems gave 59.7 % for Qwen3-0.6B-Base, with an interval of about plus or minus 4 points.
+But 100 problems is a small exam. Another 100 problems could easily give a few points more or less, so a
+score always comes with a range of doubt, drawn in orange in the last scene.
 
-Run it, and then look at three numbers: the accuracy, its interval and the minutes. The interval is
-as important as the accuracy: a difference between two runs smaller than the interval is not a finding.
+### Under the hood
+
+A base model has only been trained to continue text, so it has never been taught to answer questions.
+The evaluation teaches it the format inside the prompt:
+
+- **The 4-shot prompt.** Four solved GSM8K problems (always the same four), then the new problem. The
+  solved examples end with a line `#### <number>`, so the model continues with working and a last
+  `####` line.
+- **Greedy decoding.** At every step the model picks the single most likely next token (the tallest
+  bar in the animation), so the same prompt always gives the same answer.
+- **The scorer.** It takes the number after `####` and compares it with the right one exactly. A
+  match is a tick, anything else a cross.
+- **The interval.** With p the share right and n problems, the 95 % interval is about plus or minus
+  1.96 times the square root of p times (1 minus p) divided by n. For n = 100 and p near 60 % that
+  is close to plus or minus 10 points. **A difference between two runs smaller than this interval is
+  not a finding.**
+
+### In this project
+
+This course scores only the first 100 dev problems so that a run takes minutes. The project's own
+reference run on 496 dev problems gave 59.7 % for Qwen3-0.6B-Base with an interval of about plus or
+minus 4 points, so more problems means a narrower range. Run the step and look at three numbers: the
+accuracy, its interval and the minutes.
 """,
     questions=[
         q(

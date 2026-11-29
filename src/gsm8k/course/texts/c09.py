@@ -9,21 +9,35 @@ STEP = lab(
     9,
     "Epochs and overfitting",
     why=(
-        "Training on the same examples again looks like free learning. Lesson 3 shows when it stops being "
-        "that and turns into memorising."
+        "Training on the same examples again looks like free learning. This step shows where it stops "
+        "being learning and turns into memorising. After it you can say when more epochs help and how "
+        "to spot the turn on a chart."
     ),
     body="""
-Open lesson 3 in the Lab. One variant trains on 64 problems for 12 epochs, the other on 768 different
-problems for 1 epoch: the same number of examples seen, and about the same time.
+### The big picture
 
-What it shows: with the 64 repeated problems the training loss keeps falling, because the model starts to
-remember those exact answers. The dev loss, measured on problems it has not seen, stops falling early and
-then rises: that is overfitting. The 768 different problems keep giving the model something new, so its
-dev loss keeps falling and ends lower. Compare the best dev loss and the step where it happened.
+Think of a student who re-reads the same flashcards. The first passes teach the method. Later passes
+only teach the card answers by heart: the student scores perfectly on those cards and no better on a
+new problem. A model does the same. **Overfitting** is learning the training examples instead of the
+skill. Watch the animation: the orange ring marks the best moment to stop.
 
-What it shows for the big runs: epochs run from 1 to 3. A second epoch over the same training examples is
-repeating. If a second epoch does not raise the dev accuracy, spend the time on more training examples
-instead.
+### Under the hood
+
+An **epoch** is one pass over all training examples. Two losses tell the story:
+
+- The **training loss** is measured on problems the model trains on. It keeps falling with every epoch.
+- The **dev loss** is measured on held-out problems. It falls, reaches a minimum (the **best step**)
+  and then rises. The gap between the two curves is the overfitting.
+
+Lesson 3 trains one variant on 64 problems for 12 epochs and another on 768 different problems for 1
+epoch: the same number of examples seen and about the same time. Compare each variant's best dev loss and
+its step with the dev loss at the end. A gap above 0.05 counts as overfitting.
+
+### In this project
+
+The epochs dial of the big runs runs from 1 to 3. A second epoch over the same examples is repeating: if
+it does not raise the dev accuracy, spend the time on more different training examples instead. Tuning
+and early stopping always use the held-out dev split, never the test split.
 """,
     questions=[
         q(

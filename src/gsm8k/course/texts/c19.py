@@ -11,12 +11,20 @@ STEP = step(
     "Memory budget: prompting, full, LoRA, QLoRA",
     "read",
     why=(
-        "On an 8 GB card, the memory decides what you can train long before time does. This step turns the "
-        "weights counted in step c04 into gigabytes for four approaches, so you know in advance which ones "
-        "fit."
+        "On an 8 GB card, memory decides what you can train long before time does. This step turns the "
+        "weights counted in step c04 into gigabytes for four approaches. After it you can say which ones "
+        "fit before you start."
     ),
     body="""
-There are four ways to make a model better at a task, and they differ in what they keep in memory.
+### The big picture
+
+Think of the 8 GB card as a suitcase. Each way of improving a model packs a different amount of luggage,
+and if it does not close, the run cannot start. Prompting packs only the model itself. Full fine-tuning
+packs the model plus a lot of training gear. LoRA and QLoRA keep the model frozen and pack only a small
+add-on, and QLoRA also shrinks the model itself. Watch the orange blocks in the animation: they are what
+full fine-tuning adds on top of the weights.
+
+### Under the hood
 
 - **Prompting only.** Nothing is trained. The memory is the weights alone, 2 bytes each in bf16, plus the
   text being read. The project's baseline is prompting only: the 4-shot prompt of step c01.
@@ -33,10 +41,11 @@ There are four ways to make a model better at a task, and they differ in what th
 
 Compare each with the 6.5 GB that is usable on this PC (the 8 GB card less about 1.5 GB for the desktop and
 the activations): full fine-tuning fits only the two smallest course models (Pythia and SmolLM2) and
-none of the Qwen
-models, LoRA fits all five, and QLoRA fits them with room to spare.
+none of the Qwen models, LoRA fits all five, and QLoRA fits them with room to spare.
 
-The figures leave out activations, which grow with batch size and sequence length. They are why the real
+### In this project
+
+The figures leave out activations, which grow with batch size times sequence length. They are why the real
 peak is higher: the 1.7B LoRA run peaked at 5.0 GB at batch size 2 against 3.7 GB of weights and adapter.
 The table on the page is worked out from the real configurations of step c04.
 """,

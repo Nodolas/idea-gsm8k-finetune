@@ -1,4 +1,4 @@
-"""The lab's training loop: a plain PyTorch fine-tune of a very small model on the CPU (US11.2, C8).
+"""The lab's training loop: a plain PyTorch fine-tune of a very small model on the CPU or GPU (US11.2, C8).
 
 Seams read at call time: ``load_lab_model(cfg)`` and ``load_lab_problems(cfg)`` (tests replace both).
 Tokenization is done once before the first step (``tokenize_examples`` of the SFT module), batches are
@@ -53,7 +53,7 @@ class Stopped(Exception):
 
 
 def load_lab_model(cfg: LabConfig) -> tuple[Any, Any]:
-    """The pinned lab model on the CPU in float32 and its tokenizer (pad token = eos when missing)."""
+    """The pinned lab model on the chosen device in float32 and its tokenizer (pad = eos when missing)."""
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
