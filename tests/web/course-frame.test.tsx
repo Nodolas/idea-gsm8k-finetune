@@ -39,11 +39,45 @@ function finishedLesson(lessonId: string): LabLesson {
     results: base.results.map((r, i) => ({
       ...r,
       lines: [
-        { v: 1, step: 0, total_steps: 10, loss: null, learning_rate: null, grad_norm: null, elapsed_s: 0, dev_loss: 3 - i * 0.1 },
-        { v: 1, step: 5, total_steps: 10, loss: 2.5 - i * 0.1, learning_rate: 1e-3, grad_norm: 1, elapsed_s: 1, dev_loss: null },
-        { v: 1, step: 10, total_steps: 10, loss: 2 - i * 0.1, learning_rate: 1e-3, grad_norm: 1, elapsed_s: 2, dev_loss: 2.2 - i * 0.1 },
+        {
+          v: 1,
+          step: 0,
+          total_steps: 10,
+          loss: null,
+          learning_rate: null,
+          grad_norm: null,
+          elapsed_s: 0,
+          dev_loss: 3 - i * 0.1,
+        },
+        {
+          v: 1,
+          step: 5,
+          total_steps: 10,
+          loss: 2.5 - i * 0.1,
+          learning_rate: 1e-3,
+          grad_norm: 1,
+          elapsed_s: 1,
+          dev_loss: null,
+        },
+        {
+          v: 1,
+          step: 10,
+          total_steps: 10,
+          loss: 2 - i * 0.1,
+          learning_rate: 1e-3,
+          grad_norm: 1,
+          elapsed_s: 2,
+          dev_loss: 2.2 - i * 0.1,
+        },
       ],
-      summary: labSummary({ lesson: lessonId, variant: r.name, label: r.label, dev_loss_after: 2.2 - i * 0.1, dev_loss_best: 2.2 - i * 0.1, dev_loss_best_step: 10 }),
+      summary: labSummary({
+        lesson: lessonId,
+        variant: r.name,
+        label: r.label,
+        dev_loss_after: 2.2 - i * 0.1,
+        dev_loss_best: 2.2 - i * 0.1,
+        dev_loss_best_step: 10,
+      }),
     })),
   };
 }
@@ -65,7 +99,8 @@ describe("AC12.5.14 one animation per step", () => {
   });
 
   it.each(IDS)("AC12.5.14 %s renders its own animation with text and no empty values", (id) => {
-    const lessonId = COURSE_STEPS.find((s) => s.id === id)?.kind === "lab" ? courseStep(id).lesson?.id : null;
+    const lessonId =
+      COURSE_STEPS.find((s) => s.id === id)?.kind === "lab" ? courseStep(id).lesson?.id : null;
     const { container } = renderAnimation(id, lessonId ? labLesson(lessonId) : null, false);
     const root = container.querySelector(`[data-anim="${id}"]`);
     expect(root).not.toBeNull();
@@ -78,7 +113,9 @@ describe("AC12.5.14 one animation per step", () => {
     const { container } = renderAnimation(id, null, false);
     const root = container.querySelector(`[data-anim="${id}"]`) as HTMLElement;
     const buttons = within(root).getAllByRole("button");
-    expect(buttons.some((b) => /play|pause/i.test(b.getAttribute("aria-label") ?? b.textContent ?? ""))).toBe(true);
+    expect(
+      buttons.some((b) => /play|pause/i.test(b.getAttribute("aria-label") ?? b.textContent ?? "")),
+    ).toBe(true);
   });
 });
 
@@ -88,7 +125,10 @@ describe("AC12.5.15 live while a run goes", () => {
     (id) => {
       const lessonId = courseStep(id).lesson?.id ?? "l01";
       const base = finishedLesson(lessonId);
-      const running: LabLesson = { ...base, status: { ...base.status, state: "running", variant: base.results[0].name, done: [] } };
+      const running: LabLesson = {
+        ...base,
+        status: { ...base.status, state: "running", variant: base.results[0].name, done: [] },
+      };
       const { container } = renderAnimation(id, running, true);
       expect(container.querySelector(`[data-anim="${id}"][data-live="true"]`)).not.toBeNull();
     },
@@ -102,7 +142,12 @@ describe("AC12.5.16 and AC11.4.3 lab lessons in the course and the guess reveal"
       const module = STEP_MODULES[id];
       expect(typeof module.guessReveal).toBe("function");
       const lessonId = courseStep(id).lesson?.id ?? "l01";
-      expect(module.guessReveal?.(labLesson(lessonId).results, LAB_LESSONS.find((l) => l.id === lessonId)!.guess_options)).toBeNull();
+      expect(
+        module.guessReveal?.(
+          labLesson(lessonId).results,
+          LAB_LESSONS.find((l) => l.id === lessonId)!.guess_options,
+        ),
+      ).toBeNull();
       const lesson = LAB_LESSONS.find((l) => l.id === lessonId)!;
       const reveal = module.guessReveal?.(finishedLesson(lessonId).results, lesson.guess_options);
       expect(reveal).not.toBeNull();
@@ -115,13 +160,21 @@ describe("AC12.5.16 and AC11.4.3 lab lessons in the course and the guess reveal"
     const api = fakeApi({
       getLab: async () => {
         const list = labList();
-        return { ...list, lessons: list.lessons.map((l) => (l.id === "l02" ? { ...l, state: "finished" as const } : l)) };
+        return {
+          ...list,
+          lessons: list.lessons.map((l) =>
+            l.id === "l02" ? { ...l, state: "finished" as const } : l,
+          ),
+        };
       },
-      getLabLesson: async (lessonId: string) => (lessonId === "l02" ? finishedLesson("l02") : labLesson(lessonId)),
+      getLabLesson: async (lessonId: string) =>
+        lessonId === "l02" ? finishedLesson("l02") : labLesson(lessonId),
     });
     const user = userEvent.setup();
     renderPage("/lab?lesson=l02", { api });
-    expect(await screen.findByRole("heading", { name: "What actually happened" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "What actually happened" }),
+    ).toBeInTheDocument();
     const radios = screen.getAllByRole("radio");
     expect(radios).toHaveLength(3);
     for (const radio of radios) expect(radio).toBeEnabled();
@@ -147,9 +200,21 @@ describe("AC12.5.17 answers after a run", () => {
   it("AC12.5.17 a gpu step whose runs ended keeps every quiz option usable", async () => {
     const done = courseStep("c01", {
       step: { ...courseStep("c01").step, run_done: true, state: "in-progress" },
-      runs: [courseRun({ run: "base-06", state: "finished", accuracy: 0.53, interval_low: 0.43, interval_high: 0.63, minutes: 2 })],
+      runs: [
+        courseRun({
+          run: "base-06",
+          state: "finished",
+          accuracy: 0.53,
+          interval_low: 0.43,
+          interval_high: 0.63,
+          minutes: 2,
+        }),
+      ],
     });
-    const api = fakeApi({ getCourse: async () => courseOverview(), getCourseStep: async () => done });
+    const api = fakeApi({
+      getCourse: async () => courseOverview(),
+      getCourseStep: async () => done,
+    });
     const user = userEvent.setup();
     renderPage("/course?step=c01", { api });
     await screen.findByRole("heading", { name: "Check what you learned" });
@@ -162,8 +227,13 @@ describe("AC12.5.17 answers after a run", () => {
 
 describe("AC12.5.18 big picture then detail", () => {
   it("AC12.5.18 '### ' lines in a body render as headings", async () => {
-    const step = courseStep("c06", { body: "### The big picture\n\nPlain words.\n\n### Under the hood\n\nThe numbers." });
-    const api = fakeApi({ getCourse: async () => courseOverview(), getCourseStep: async () => step });
+    const step = courseStep("c06", {
+      body: "### The big picture\n\nPlain words.\n\n### Under the hood\n\nThe numbers.",
+    });
+    const api = fakeApi({
+      getCourse: async () => courseOverview(),
+      getCourseStep: async () => step,
+    });
     renderPage("/course?step=c06", { api });
     expect(await screen.findByRole("heading", { name: "The big picture" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Under the hood" })).toBeInTheDocument();
@@ -173,7 +243,10 @@ describe("AC12.5.18 big picture then detail", () => {
 
 describe("AC12.5.19 the page uses the full width and scrolls", () => {
   it("AC12.5.19 the step list is sticky and scrolls on its own; the step grid has a See it column", async () => {
-    const api = fakeApi({ getCourse: async () => courseOverview(), getCourseStep: async (id: string) => courseStep(id) });
+    const api = fakeApi({
+      getCourse: async () => courseOverview(),
+      getCourseStep: async (id: string) => courseStep(id),
+    });
     const { container } = renderPage("/course?step=c06", { api });
     await screen.findByRole("region", { name: "See it" });
     const list = container.querySelector("[data-step-list]") as HTMLElement;
